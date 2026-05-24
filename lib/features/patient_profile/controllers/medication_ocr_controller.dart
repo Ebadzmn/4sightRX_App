@@ -18,6 +18,7 @@ class MedicationOcrController extends GetxController {
   final RxString errorMessage = ''.obs;
   final RxList<File> selectedFiles = <File>[].obs;
   final RxList<MedicationModel> medicationList = <MedicationModel>[].obs;
+  final RxBool isMedicationsConfirmed = false.obs;
   
   final RxInt activePreviewIndex = 0.obs;
   late PageController pageController;
@@ -70,6 +71,7 @@ class MedicationOcrController extends GetxController {
   void clearResults() {
     medicationList.clear();
     errorMessage.value = '';
+    isMedicationsConfirmed.value = false;
   }
 
   void addFiles(List<File> files) {
@@ -108,6 +110,7 @@ class MedicationOcrController extends GetxController {
 
   void appendMedication(MedicationModel medication) {
     medicationList.add(medication);
+    isMedicationsConfirmed.value = false;
   }
 
   void updateMedicationField(int index, String field, String value) {
@@ -117,6 +120,12 @@ class MedicationOcrController extends GetxController {
     MedicationModel updated;
     
     switch (field) {
+      case 'strength':
+        updated = current.copyWith(strength: value);
+        break;
+      case 'form':
+        updated = current.copyWith(form: value);
+        break;
       case 'dose':
         updated = current.copyWith(dose: value);
         break;
@@ -126,11 +135,15 @@ class MedicationOcrController extends GetxController {
       case 'duration':
         updated = current.copyWith(duration: value);
         break;
+      case 'frequency':
+        updated = current.copyWith(frequency: value);
+        break;
       default:
         return;
     }
     
     medicationList[index] = updated;
+    isMedicationsConfirmed.value = false;
   }
 
   void clearReviewedMedications() {

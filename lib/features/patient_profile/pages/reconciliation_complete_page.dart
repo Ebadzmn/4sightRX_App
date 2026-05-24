@@ -120,7 +120,7 @@ class ReconciliationCompletePage extends StatelessWidget {
                           context,
                           item,
                           const Color(0xFFF0FDF4),
-                          const Color(0xFFDCFCE7),
+                          const Color(0xFFB9F8CF),
                           const Color(0xFF10B981),
                           'Continued',
                         ),
@@ -148,26 +148,19 @@ class ReconciliationCompletePage extends StatelessWidget {
                         ),
                       ),
 
-                    // ── Declined Medications ──
+                    // ── Changed Medications ──
                     const SizedBox(height: 24),
                     _sectionTitle(
                       'Changed meds',
                       controller.declinedMedications.length,
-                      const Color(0xFFEF4444),
+                      const Color(0xFF0F73FF),
                     ),
                     const SizedBox(height: 12),
                     if (controller.declinedMedications.isEmpty)
-                      _buildEmptyMessage('No declined medications')
+                      _buildEmptyMessage('No changed medications')
                     else
                       ...controller.declinedMedications.map(
-                        (item) => _buildMedicationCard(
-                          context,
-                          item,
-                          const Color(0xFFFEF2F2),
-                          const Color(0xFFFECACA),
-                          const Color(0xFFEF4444),
-                          'Declined',
-                        ),
+                        (item) => _buildChangedMedicationCard(context, item),
                       ),
 
                     const SizedBox(height: 32),
@@ -428,6 +421,156 @@ class ReconciliationCompletePage extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(color: fg, fontSize: 10, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+
+  // ── Changed Medication Card (Custom Design) ──
+  Widget _buildChangedMedicationCard(
+    BuildContext context,
+    ReconciliationMedicationItem item,
+  ) {
+    // Determine the names: use recommended if available, fallback to medication name/strength or 'Unknown'
+    final newMed = item.recommendedMedication.isNotEmpty 
+        ? item.recommendedMedication 
+        : (item.medicationName.isNotEmpty ? '${item.medicationName} ${item.strength}'.trim() : 'Unknown Medication');
+    final oldMed = item.currentMedication.isNotEmpty ? item.currentMedication : 'Previous Medication';
+
+    String doseFreq = '';
+    if (item.dose.isNotEmpty || item.frequency.isNotEmpty) {
+      doseFreq = '${item.dose} ${item.frequency}'.trim();
+    } else {
+      doseFreq = 'Dosage not specified';
+    }
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF4F8FF), // Light blue background
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF0C3064), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F62FE).withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 10,
+                  children: [
+                    Text(
+                      newMed,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                        color: Color(0xFF0F172A),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F73FF), // Match blue badge
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'Changed',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.gpp_good_outlined,
+                color: Color(0xFF10B981),
+                size: 26,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                doseFreq,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF334155),
+                ),
+              ),
+              Text(
+                oldMed,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF94A3B8),
+                  decoration: TextDecoration.lineThrough,
+                  decorationColor: Color(0xFF94A3B8),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Changed from $oldMed',
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              color: Color(0xFF64748B),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Obx(() {
+            return Row(
+              children: [
+                Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: item.isHospiceCovered.value ? const Color(0xFFF0FDF4) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFF0C3064), width: 1.5),
+                  ),
+                  child: item.isHospiceCovered.value
+                      ? const Icon(
+                          Icons.check,
+                          size: 18,
+                          color: Color(0xFF0C3064),
+                        )
+                      : null,
+                ),
+                const SizedBox(width: 8),
+                const Text(
+                  'Hospice covered',
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: Color(0xFF475569),
+                  ),
+                ),
+              ],
+            );
+          }),
+        ],
       ),
     );
   }

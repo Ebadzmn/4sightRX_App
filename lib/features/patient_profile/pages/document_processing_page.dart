@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/document_processing_controller.dart';
+import 'widgets/analyzing_medication_animation.dart';
 
 class DocumentProcessingPage extends StatelessWidget {
   const DocumentProcessingPage({super.key});
@@ -18,27 +19,7 @@ class DocumentProcessingPage extends StatelessWidget {
           () => Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 140,
-                height: 140,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFFF1F5F9),
-                    width: 4.0,
-                  ),
-                ),
-                child: Center(
-                  child: Text(
-                    '${controller.progress.value}%',
-                    style: const TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w400,
-                      color: Color(0xFF2563EB),
-                    ),
-                  ),
-                ),
-              ),
+              const AnalyzingMedicationAnimation(),
               const SizedBox(height: 32),
               const Text(
                 'Processing Document',

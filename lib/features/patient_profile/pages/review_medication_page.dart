@@ -49,9 +49,33 @@ class ReviewMedicationPage extends StatelessWidget {
             const SizedBox(height: 16),
             Obx(() {
               if (controller.isLoading.value) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
-                  child: Center(child: CircularProgressIndicator()),
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 48),
+                  child: Center(
+                    child: SizedBox(
+                      width: 80,
+                      height: 80,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          const SizedBox(
+                            width: 80,
+                            height: 80,
+                            child: CircularProgressIndicator(
+                              backgroundColor: Color(0xFFF1F5F9),
+                              color: Color(0xFF2563EB),
+                              strokeWidth: 4.0,
+                            ),
+                          ),
+                          const Icon(
+                            Icons.medication_outlined,
+                            size: 28,
+                            color: Color(0xFF2563EB),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 );
               }
 
@@ -74,8 +98,11 @@ class ReviewMedicationPage extends StatelessWidget {
               return Column(
                 children: List.generate(
                   controller.medicationList.length,
-                  (index) =>
-                      _buildMedicationCard(controller.medicationList[index], index, controller),
+                  (index) => _buildMedicationCard(
+                    controller.medicationList[index],
+                    index,
+                    controller,
+                  ),
                 ),
               );
             }),
@@ -130,14 +157,68 @@ class ReviewMedicationPage extends StatelessWidget {
           child: Obx(() {
             final isSubmitting = controller.isSubmitting.value;
             final hasMedications = controller.medicationList.isNotEmpty;
+            final isConfirmed = controller.isMedicationsConfirmed.value;
 
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (!isConfirmed)
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: hasMedications
+                          ? () {
+                              bool hasMissing = controller.medicationList.any(
+                                (m) => m.needsReview,
+                              );
+                              if (hasMissing) {
+                                Get.snackbar(
+                                  'Missing Data',
+                                  'Please review highlighted medications and fill in missing fields.',
+                                  snackPosition: SnackPosition.BOTTOM,
+                                  backgroundColor: const Color(0xFFD97706),
+                                  colorText: Colors.white,
+                                  margin: const EdgeInsets.all(16),
+                                );
+                              } else {
+                                controller.isMedicationsConfirmed.value = true;
+                                Get.snackbar(
+                                  'Confirmed',
+                                  'All medications have been confirmed.',
+                                  snackPosition: SnackPosition.BOTTOM,
+                                  backgroundColor: const Color(0xFF10B981),
+                                  colorText: Colors.white,
+                                  margin: const EdgeInsets.all(16),
+                                );
+                              }
+                            }
+                          : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0C3064),
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(double.infinity, 54),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        disabledBackgroundColor: const Color(
+                          0xFF0C3064,
+                        ).withOpacity(0.4),
+                      ),
+                      child: const Text(
+                        'Confirm Medications',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (!isConfirmed) const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: isSubmitting || !hasMedications
+                    onPressed: isSubmitting || !hasMedications || !isConfirmed
                         ? null
                         : () async {
                             final medicationIds = await controller
@@ -183,7 +264,7 @@ class ReviewMedicationPage extends StatelessWidget {
                     child: Text(
                       isSubmitting
                           ? 'Saving medications...'
-                          : 'Save Medication',
+                          : 'Proceed to Formulary Review',
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
@@ -191,21 +272,26 @@ class ReviewMedicationPage extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Icon(Icons.warning, color: Color(0xFFD97706), size: 14),
-                    SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        'Please review highlighted medications before continuing',
-                        style: TextStyle(color: Color(0xFFD97706), fontSize: 12),
-                        textAlign: TextAlign.center,
+                if (!isConfirmed) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const [
+                      Icon(Icons.warning, color: Color(0xFFD97706), size: 14),
+                      SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Please review highlighted medications before continuing',
+                          style: TextStyle(
+                            color: Color(0xFFD97706),
+                            fontSize: 12,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ],
             );
           }),
@@ -356,7 +442,11 @@ class ReviewMedicationPage extends StatelessWidget {
     );
   }
 
-  Widget _buildMedicationCard(MedicationModel item, int index, MedicationOcrController controller) {
+  Widget _buildMedicationCard(
+    MedicationModel item,
+    int index,
+    MedicationOcrController controller,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -410,39 +500,42 @@ class ReviewMedicationPage extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  item.strengthAndForm,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Color(0xFF64748B),
-                  ),
+                InlineEditableField(
+                  label: 'Strength',
+                  value: item.strength,
+                  onChanged: (val) =>
+                      controller.updateMedicationField(index, 'strength', val),
                 ),
-                const SizedBox(height: 6),
+                InlineEditableField(
+                  label: 'Form',
+                  value: item.form,
+                  onChanged: (val) =>
+                      controller.updateMedicationField(index, 'form', val),
+                ),
                 const SizedBox(height: 6),
                 InlineEditableField(
                   label: 'Dose',
                   value: item.dose,
-                  onChanged: (val) => controller.updateMedicationField(index, 'dose', val),
+                  onChanged: (val) =>
+                      controller.updateMedicationField(index, 'dose', val),
                 ),
                 InlineEditableField(
                   label: 'Route',
                   value: item.route,
-                  onChanged: (val) => controller.updateMedicationField(index, 'route', val),
+                  onChanged: (val) =>
+                      controller.updateMedicationField(index, 'route', val),
                 ),
-                Container(
-                  margin: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(
-                    'Frequency: ${item.frequency.isEmpty ? 'Not provided' : item.frequency}',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF64748B),
-                    ),
-                  ),
+                InlineEditableField(
+                  label: 'Frequency',
+                  value: item.frequency,
+                  onChanged: (val) =>
+                      controller.updateMedicationField(index, 'frequency', val),
                 ),
                 InlineEditableField(
                   label: 'Duration',
                   value: item.duration,
-                  onChanged: (val) => controller.updateMedicationField(index, 'duration', val),
+                  onChanged: (val) =>
+                      controller.updateMedicationField(index, 'duration', val),
                 ),
               ],
             ),
@@ -518,16 +611,25 @@ class _InlineEditableFieldState extends State<InlineEditableField> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text('${widget.label}: ', style: const TextStyle(fontSize: 14, color: Color(0xFF64748B))),
+            Text(
+              '${widget.label}: ',
+              style: const TextStyle(fontSize: 14, color: Color(0xFF64748B)),
+            ),
             Expanded(
               child: SizedBox(
                 height: 32,
                 child: TextFormField(
                   controller: _controller,
                   focusNode: _focusNode,
-                  style: const TextStyle(fontSize: 14, color: Color(0xFF1E293B)),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF1E293B),
+                  ),
                   decoration: const InputDecoration(
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 0,
+                    ),
                     border: OutlineInputBorder(
                       borderSide: BorderSide(color: Color(0xFF38B6FF)),
                     ),
@@ -564,7 +666,9 @@ class _InlineEditableFieldState extends State<InlineEditableField> {
                 '${widget.label}: ${widget.value.isEmpty ? 'Not provided' : widget.value}',
                 style: TextStyle(
                   fontSize: 14,
-                  color: widget.value.isEmpty ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                  color: widget.value.isEmpty
+                      ? const Color(0xFF94A3B8)
+                      : const Color(0xFF64748B),
                 ),
               ),
             ),

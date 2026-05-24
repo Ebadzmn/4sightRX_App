@@ -4,6 +4,7 @@ import '../controllers/formulary_comparison_controller.dart';
 import 'widgets/accept_recommendation_sheet.dart';
 import 'widgets/decline_recommendation_sheet.dart';
 import 'widgets/discontinue_recommendation_sheet.dart';
+import 'widgets/analyzing_medication_animation.dart';
 import 'reconciliation_complete_page.dart';
 
 class FormularyComparisonPage extends StatelessWidget {
@@ -287,7 +288,7 @@ class FormularyComparisonPage extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const _AnalyzingMedicationAnimation(),
+          const AnalyzingMedicationAnimation(),
           const SizedBox(height: 32),
           const Text(
             'Analyzing medications...',
@@ -789,111 +790,5 @@ class FormularyComparisonPage extends StatelessWidget {
       default:
         return const Color(0xFF475569);
     }
-  }
-}
-
-class _AnalyzingMedicationAnimation extends StatefulWidget {
-  const _AnalyzingMedicationAnimation();
-
-  @override
-  State<_AnalyzingMedicationAnimation> createState() =>
-      __AnalyzingMedicationAnimationState();
-}
-
-class __AnalyzingMedicationAnimationState extends State<_AnalyzingMedicationAnimation>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        // Pulsing background rings
-        ...List.generate(3, (index) {
-          return AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              final progress = (_controller.value + (index * 0.33)) % 1.0;
-              return Container(
-                width: 60 + (progress * 80),
-                height: 60 + (progress * 80),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFF0F62FE).withOpacity((1.0 - progress) * 0.3),
-                    width: 2,
-                  ),
-                ),
-              );
-            },
-          );
-        }),
-        // Central icon
-        Container(
-          width: 80,
-          height: 80,
-          decoration: BoxDecoration(
-            color: const Color(0xFF0F62FE),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0F62FE).withOpacity(0.3),
-                blurRadius: 20,
-                spreadRadius: 5,
-              ),
-            ],
-          ),
-          child: const Icon(
-            Icons.biotech_outlined,
-            color: Colors.white,
-            size: 40,
-          ),
-        ),
-        // Orbital dots
-        AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return Transform.rotate(
-              angle: _controller.value * 2 * 3.14159,
-              child: SizedBox(
-                width: 140,
-                height: 140,
-                child: Stack(
-                  children: [
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: Container(
-                        width: 12,
-                        height: 12,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF38B6FF),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ],
-    );
   }
 }
