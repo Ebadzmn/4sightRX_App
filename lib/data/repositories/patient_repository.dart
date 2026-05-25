@@ -240,6 +240,8 @@ class PatientRepository {
     required String admissionDate,
     required String lifeExpectancy,
     required List<AllergyModel> allergies,
+    String? hospiceDiagnosis,
+    List<String>? primarySymptoms,
   }) async {
     final response = await _apiClient.post(
       ApiEndpoints.patients,
@@ -253,6 +255,8 @@ class PatientRepository {
         'admissionDate': admissionDate,
         'lifeExpectancy': lifeExpectancy,
         'allergies': allergies.map((e) => e.toJson()).toList(),
+        if (hospiceDiagnosis != null && hospiceDiagnosis.isNotEmpty) 'hospiceDiagnosis': hospiceDiagnosis,
+        if (primarySymptoms != null && primarySymptoms.isNotEmpty) 'primarySymptoms': primarySymptoms,
       },
     );
 

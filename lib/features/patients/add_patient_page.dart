@@ -100,6 +100,15 @@ class AddPatientPage extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
+                _buildTextField(
+                  label: 'HOSPICE ADMITTING DIAGNOSIS',
+                  controller: controller.hospiceDiagnosisController,
+                  hint: 'Enter diagnosis',
+                  isRequired: false,
+                ),
+                const SizedBox(height: 16),
+                _buildMultiSelectSymptomField(controller),
+                const SizedBox(height: 16),
                 Obx(() => _buildAllergyAutocomplete(controller)),
               ],
             ),
@@ -723,5 +732,131 @@ class AddPatientPage extends StatelessWidget {
     final String month = date.month.toString().padLeft(2, '0');
     final String year = date.year.toString();
     return '$day/$month/$year';
+  }
+
+  Widget _buildMultiSelectSymptomField(AddPatientController controller) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        RichText(
+          text: const TextSpan(
+            text: 'PRIMARY SYMPTOMS',
+            style: TextStyle(
+              fontSize: 12,
+              color: Color(0xFF64748B),
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: () => _showMultiSelectSymptomDialog(controller),
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFBFDBFE)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Obx(() {
+                    if (controller.selectedPrimarySymptoms.isEmpty) {
+                      return const Text(
+                        'Select Symptoms',
+                        style: TextStyle(
+                          color: Color(0xFFCBD5E1),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      );
+                    } else {
+                      return Text(
+                        controller.selectedPrimarySymptoms.join(', '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF1E293B),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      );
+                    }
+                  }),
+                ),
+                const Icon(
+                  Icons.keyboard_arrow_down,
+                  color: Color(0xFF1E293B),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Obx(() {
+          if (controller.selectedPrimarySymptoms.contains('OTHER')) {
+            return Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: _buildTextField(
+                label: 'OTHER SYMPTOM',
+                controller: controller.otherSymptomController,
+                hint: 'Please specify...',
+                isRequired: true,
+              ),
+            );
+          }
+          return const SizedBox.shrink();
+        }),
+      ],
+    );
+  }
+
+  void _showMultiSelectSymptomDialog(AddPatientController controller) {
+    showDialog(
+      context: Get.context!,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          title: const Text('Select Primary Symptoms', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1E293B))),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: controller.primarySymptomsOptions.length,
+              itemBuilder: (context, index) {
+                final symptom = controller.primarySymptomsOptions[index];
+                return Obx(() {
+                  final isSelected = controller.selectedPrimarySymptoms.contains(symptom);
+                  return CheckboxListTile(
+                    title: Text(
+                      symptom, 
+                      style: const TextStyle(color: Color(0xFF1E293B), fontSize: 14)
+                    ),
+                    value: isSelected,
+                    onChanged: (bool? value) {
+                      controller.togglePrimarySymptom(symptom);
+                    },
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: const Color(0xFF3B82F6),
+                    checkColor: Colors.white,
+                  );
+                });
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Get.back(),
+              child: const Text('Done', style: TextStyle(color: Color(0xFF3B82F6))),
+            ),
+          ],
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        );
+      },
+    );
   }
 }

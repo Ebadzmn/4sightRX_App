@@ -16,6 +16,8 @@ class AddPatientController extends GetxController {
   final TextEditingController patientIdMrnController = TextEditingController();
   final TextEditingController allergySearchController = TextEditingController();
   final TextEditingController notesController = TextEditingController();
+  final TextEditingController hospiceDiagnosisController = TextEditingController();
+  final TextEditingController otherSymptomController = TextEditingController();
 
   final RxBool isLoading = false.obs;
   final RxString selectedSex = ''.obs;
@@ -30,6 +32,20 @@ class AddPatientController extends GetxController {
   // New Fields
   final RxString selectedOrganizationId = ''.obs;
   final RxString selectedLifeExpectancy = ''.obs;
+  
+  // Symptoms
+  final RxList<String> selectedPrimarySymptoms = <String>[].obs;
+  final List<String> primarySymptomsOptions = [
+    'PAIN',
+    'DYSPNEA/SOB',
+    'ANXIETY',
+    'AGITATION/DELIRIUM',
+    'NAUSEA/VOMITING',
+    'CONSTIPATION',
+    'DIARRHEA',
+    'INSOMNIA',
+    'OTHER'
+  ];
   
   // Allergies
   final RxList<AllergyModel> selectedAllergies = <AllergyModel>[].obs;
@@ -121,6 +137,8 @@ class AddPatientController extends GetxController {
     patientIdMrnController.dispose();
     allergySearchController.dispose();
     notesController.dispose();
+    hospiceDiagnosisController.dispose();
+    otherSymptomController.dispose();
     _debounce?.cancel();
     super.onClose();
   }
@@ -183,6 +201,17 @@ class AddPatientController extends GetxController {
     selectedAllergies.remove(allergy);
   }
 
+  void togglePrimarySymptom(String symptom) {
+    if (selectedPrimarySymptoms.contains(symptom)) {
+      selectedPrimarySymptoms.remove(symptom);
+      if (symptom == 'OTHER') {
+        otherSymptomController.clear();
+      }
+    } else {
+      selectedPrimarySymptoms.add(symptom);
+    }
+  }
+
   Future<void> pickAdmissionDate() async {
     if (isLoading.value) return;
 
@@ -208,6 +237,13 @@ class AddPatientController extends GetxController {
     try {
       final dobStr = _getDobString();
       
+      final List<String> formattedSymptoms = selectedPrimarySymptoms.map((s) {
+        if (s == 'OTHER' && otherSymptomController.text.trim().isNotEmpty) {
+          return 'OTHER: ${otherSymptomController.text.trim()}';
+        }
+        return s;
+      }).toList();
+
       final payload = {
         'firstName': firstNameController.text.trim(),
         'lastName': lastNameController.text.trim(),
@@ -218,6 +254,8 @@ class AddPatientController extends GetxController {
         'admissionDate': _formatDateToPayload(selectedAdmissionDate.value!),
         'lifeExpectancy': selectedLifeExpectancy.value.trim(),
         'allergies': selectedAllergies.map((e) => e.toJson()).toList(),
+        'hospiceDiagnosis': hospiceDiagnosisController.text.trim(),
+        'primarySymptoms': formattedSymptoms,
       };
       
       debugPrint('Adding Patient Payload: $payload');
@@ -232,6 +270,8 @@ class AddPatientController extends GetxController {
         admissionDate: _formatDateToPayload(selectedAdmissionDate.value!),
         lifeExpectancy: selectedLifeExpectancy.value.trim(),
         allergies: selectedAllergies,
+        hospiceDiagnosis: hospiceDiagnosisController.text.trim(),
+        primarySymptoms: formattedSymptoms,
       );
 
       _clearFields();
@@ -323,6 +363,9 @@ class AddPatientController extends GetxController {
     selectedOrganizationId.value = '';
     selectedLifeExpectancy.value = '';
     selectedAllergies.clear();
+    hospiceDiagnosisController.clear();
+    otherSymptomController.clear();
+    selectedPrimarySymptoms.clear();
     fieldErrors.clear();
   }
 }
