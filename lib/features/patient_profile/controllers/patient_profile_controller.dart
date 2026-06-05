@@ -21,6 +21,8 @@ class PatientProfileController extends GetxController {
   final RxString admissionDate = ''.obs;
   final RxInt medicationsCount = 0.obs;
   final RxString sex = ''.obs;
+  final RxString hospiceDiagnosis = ''.obs;
+  final RxList<String> primarySymptoms = <String>[].obs;
 
   final RxList<Map<String, dynamic>> recentReconciliations = <Map<String, dynamic>>[].obs;
 
@@ -56,6 +58,8 @@ class PatientProfileController extends GetxController {
       organization.value = result.organizationName.isNotEmpty ? result.organizationName : 'General Medical Center';
       admissionDate.value = _formatDate(result.admissionDate);
       sex.value = result.sex.isNotEmpty ? result.sex : result.gender;
+      hospiceDiagnosis.value = result.hospiceDiagnosis.isNotEmpty ? result.hospiceDiagnosis : 'Not specified';
+      primarySymptoms.assignAll(result.primarySymptoms);
 
       // Fetch summary for medication count
       try {

@@ -560,28 +560,58 @@ class FormularyComparisonPage extends StatelessWidget {
                 // Savings & Hospice Checkbox
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFECFDF5), // Light green
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Text(
-                        item.savingsText,
-                        style: const TextStyle(
-                          color: Color(0xFF059669), // Emerald
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFECFDF5), // Light green
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Text(
+                              item.savingsText,
+                              style: const TextStyle(
+                                color: Color(0xFF059669), // Emerald
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          if (item.alternativeMonthlyCostText.isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEFF6FF), // Light blue
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Text(
+                                item.alternativeMonthlyCostText,
+                                style: const TextStyle(
+                                  color: Color(0xFF1D4ED8), // Blue
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
+                    const SizedBox(width: 8),
                     GestureDetector(
                       onTap: () => controller.toggleHospiceCoverage(index),
                       child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Obx(
                             () => Container(

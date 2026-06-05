@@ -112,6 +112,15 @@ class PatientDetailController extends GetxController {
     return value.isEmpty ? 'Not provided' : value;
   }
 
+  String get hospiceDiagnosis {
+    final value = patient.value?.hospiceDiagnosis.trim() ?? '';
+    return value.isEmpty ? 'Not specified' : value;
+  }
+
+  List<String> get primarySymptoms {
+    return patient.value?.primarySymptoms ?? <String>[];
+  }
+
   String get createdAt {
     return _formatDateTime(patient.value?.createdAt ?? '');
   }

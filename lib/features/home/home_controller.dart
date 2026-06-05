@@ -14,6 +14,8 @@ class HomeController extends GetxController {
   final Rxn<HomeStatsModel> homeStats = Rxn<HomeStatsModel>();
   final RxBool isStatsLoading = false.obs;
 
+  final RxString selectedTimePeriod = '30'.obs;
+
   final AuthRepository _authRepository = AuthRepository();
   final StorageService _storageService = StorageService();
   final AnalyticsRepository _analyticsRepository = AnalyticsRepository();
@@ -100,6 +102,10 @@ class HomeController extends GetxController {
     } finally {
       isStatsLoading.value = false;
     }
+  }
+
+  void setTimePeriod(String period) {
+    selectedTimePeriod.value = period;
   }
 
   String _mapErrorMessage(NetworkException error) {

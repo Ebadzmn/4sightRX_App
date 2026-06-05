@@ -10,6 +10,7 @@ class FormularyItem {
   final String rationale;
   final String estimatedSavings;
   final String action;
+  final String alternativeMonthlyCost;
   final RxString actionState;
   final RxBool isHospiceCovered;
 
@@ -20,6 +21,7 @@ class FormularyItem {
     required this.rationale,
     required this.estimatedSavings,
     required this.action,
+    required this.alternativeMonthlyCost,
     bool hospiceCovered = false,
   }) : actionState = action.obs,
        isHospiceCovered = hospiceCovered.obs;
@@ -47,6 +49,8 @@ class FormularyItem {
           json['savingsText']?.toString() ??
           '',
       action: '',
+      alternativeMonthlyCost:
+          json['alternativeMonthlyCost']?.toString() ?? '',
       hospiceCovered: _parseBool(json['hospiceCovered']),
     );
   }
@@ -86,6 +90,14 @@ class FormularyItem {
         .replaceAll('Savings', '')
         .trim();
     return 'Savings: \$$cleanAmount';
+  }
+
+  String get alternativeMonthlyCostText {
+    if (alternativeMonthlyCost.trim().isEmpty) {
+      return '';
+    }
+    final cleanAmount = alternativeMonthlyCost.replaceAll('\$', '').trim();
+    return 'Alternative Cost: \$$cleanAmount/mo';
   }
 
   String get actionLabel {

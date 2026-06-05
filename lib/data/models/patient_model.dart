@@ -19,6 +19,8 @@ class PatientModel {
   final String organizationId;
   final String organizationName;
   final String lifeExpectancy;
+  final String hospiceDiagnosis;
+  final List<String> primarySymptoms;
   final String createdAt;
   final String updatedAt;
 
@@ -41,6 +43,8 @@ class PatientModel {
     this.organizationId = '',
     this.organizationName = '',
     this.lifeExpectancy = '',
+    this.hospiceDiagnosis = '',
+    this.primarySymptoms = const [],
     required this.createdAt,
     required this.updatedAt,
   });
@@ -91,6 +95,11 @@ class PatientModel {
       organizationId: json['organizationId']?.toString() ?? '',
       organizationName: orgName,
       lifeExpectancy: json['lifeExpectancy']?.toString() ?? '',
+      hospiceDiagnosis: json['hospiceDiagnosis']?.toString() ?? '',
+      primarySymptoms: (json['primarySymptoms'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          const [],
       createdAt: json['createdAt']?.toString() ?? '',
       updatedAt: json['updatedAt']?.toString() ?? '',
     );

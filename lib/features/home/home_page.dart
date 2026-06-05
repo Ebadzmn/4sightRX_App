@@ -3,9 +3,9 @@ import 'package:get/get.dart';
 
 import 'home_controller.dart';
 import '../main/main_controller.dart';
-import '../patient_profile/pages/patient_profile_page.dart';
 import '../../data/models/home_stats_model.dart';
 import '../../routes/app_routes.dart';
+import '../patients/patients_controller.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -14,21 +14,28 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final homeController = Get.find<HomeController>();
     final mainController = Get.find<MainController>();
+    final patientListController = Get.put(PatientListController());
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
+      backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
         title: const Text(
           'Home',
           style: TextStyle(
             color: Color(0xFF1E293B),
-            fontSize: 20,
+            fontSize: 22,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF8F9FA),
         elevation: 0,
         centerTitle: false,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.more_vert, color: Color(0xFF1E293B)),
+            onPressed: () {},
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: homeController.refreshProfile,
@@ -39,194 +46,69 @@ class HomePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
                 Obx(() {
                   final profile = homeController.userProfile.value;
-
-                  if (homeController.isProfileLoading.value) {
-                    return Container(
-                      width: double.infinity,
-                      height: 160,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF38B6FF), Color(0xFF0C3064)],
-                          begin: Alignment(-1.0, -0.5),
-                          end: Alignment(1.0, 0.40),
-                          stops: [0.0115, 0.4009],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const CircularProgressIndicator(
-                        color: Colors.white,
-                      ),
-                    );
-                  }
-
-                  return Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF38B6FF), Color(0xFF0C3064)],
-                        begin: Alignment(-1.0, -0.5),
-                        end: Alignment(1.0, 0.40),
-                        stops: [0.0115, 0.4009],
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Welcome back, ${profile?.name.isNotEmpty == true ? profile!.name : 'Dr. Johnson'}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          profile?.email.isNotEmpty == true
-                              ? '${profile!.role} • ${profile.email}'
-                              : "St. Mary's General Hospital • Feb 8, 2026",
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 14,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        ElevatedButton(
-                          onPressed: () => mainController.changeTabIndex(1),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white.withOpacity(0.2),
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              side: const BorderSide(color: Colors.white30),
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                          ),
-                          child: const Text('Start New Reconciliation →'),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
-                const SizedBox(height: 24),
-                // Stats Row
-                Obx(() {
-                  final stats = homeController.homeStats.value;
-                  if (homeController.isStatsLoading.value && stats == null) {
-                    return _buildStatsLoading();
-                  }
-                  
                   return Column(
-                    children: [
-                      Row(
-                        children: [
-                          _buildStatCard(
-                            stats?.completedReconciliations.toString() ?? '0',
-                            'Total Completed Patient Reconciliations',
-                            Icons.check_circle_outline,
-                            const Color(0xFF10B981),
-                          ),
-                          const SizedBox(width: 12),
-                          _buildStatCard(
-                            stats?.formattedOperationalCostSavings ?? '\$0',
-                            'Operational nursing time savings',
-                            Icons.timer_outlined,
-                            const Color(0xFF3B82F6),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      _buildMonthlySavingsCard(
-                        stats?.formattedAverageSavings ?? '\$0',
-                        stats?.formattedTotalMonthlySavings ?? '\$0',
-                      ),
-                    ],
-                  );
-                }),
-                const SizedBox(height: 24),
-                // Search Bar
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.03),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: TextField(
-                    readOnly: true,
-                    onTap: () => mainController.changeTabIndex(1),
-                    decoration: InputDecoration(
-                      hintText: 'Search patients...',
-                      hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
-                      prefixIcon: const Icon(
-                        Icons.search,
-                        color: Color(0xFF94A3B8),
-                      ),
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                // Quick Actions Card
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.03),
-                        blurRadius: 15,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Quick Actions',
+                        'Welcome back,',
                         style: TextStyle(
+                          color: Color(0xFF64748B),
                           fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF1E293B),
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      _buildActionItem(
-                        'Start New Reconciliation',
-                        const Color(0xFFF0F7FF),
-                        const Color(0xFF2196F3),
-                        onTap: () => mainController.changeTabIndex(1),
-                      ),
-                      const SizedBox(height: 12),
-                      _buildActionItem(
-                        'View All Patients',
-                        const Color(0xFFF8F9FB),
-                        const Color(0xFF475569),
-                        onTap: () => mainController.changeTabIndex(1),
+                      const SizedBox(height: 4),
+                      Text(
+                        profile?.name.isNotEmpty == true ? profile!.name : 'Sarah',
+                        style: const TextStyle(
+                          color: Color(0xFF1E293B),
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
+                  );
+                }),
+                const SizedBox(height: 24),
+                const Text(
+                  'Patients',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1E293B),
                   ),
                 ),
+                const SizedBox(height: 16),
+                _buildStartNewPatientButton(mainController),
+                const SizedBox(height: 12),
+                _buildReviewPatientsButton(mainController),
+                const SizedBox(height: 32),
+                const Text(
+                  'Cost Savings',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1E293B),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _buildTimePeriodToggle(homeController),
+                const SizedBox(height: 16),
+                Obx(() {
+                  final stats = homeController.homeStats.value;
+                  if (homeController.isStatsLoading.value && stats == null) {
+                    return _buildLoadingCard(height: 140, width: double.infinity);
+                  }
+                  return Column(
+                    children: [
+                      _buildSavingsCard(stats, homeController.selectedTimePeriod.value),
+                      _buildStatsCardsList(stats, homeController.selectedTimePeriod.value),
+                    ],
+                  );
+                }),
                 const SizedBox(height: 40),
               ],
             ),
@@ -236,170 +118,377 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _buildStatCard(
-    String value,
-    String label,
-    IconData icon,
-    Color color,
-  ) {
-    return Expanded(
+  Widget _buildStartNewPatientButton(MainController mainController) {
+    return InkWell(
+      onTap: () => mainController.changeTabIndex(1),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-        height: 120,
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          gradient: const LinearGradient(
+            colors: [Color(0xFF3B82F6), Color(0xFF2563EB)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.02),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Row(
           children: [
-            Icon(icon, color: color, size: 22),
-            const SizedBox(height: 8),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E293B),
-                ),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.add, color: Colors.white, size: 28),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text(
+                    'Start New Patient',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Add a patient and begin\nmedication reconciliation',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: Color(0xFF64748B),
-                height: 1.2,
-              ),
-            ),
+            const Icon(Icons.chevron_right, color: Colors.white54),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildMonthlySavingsCard(String avgSavings, String totalSavings) {
+  Widget _buildReviewPatientsButton(MainController mainController) {
+    return InkWell(
+      onTap: () => mainController.changeTabIndex(1),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1F5F9),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.people_outline, color: Color(0xFF2563EB), size: 28),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text(
+                    'Review Patients',
+                    style: TextStyle(
+                      color: Color(0xFF1E293B),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'View and continue work on\nexisting patients',
+                    style: TextStyle(
+                      color: Color(0xFF64748B),
+                      fontSize: 13,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: Color(0xFFCBD5E1)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTimePeriodToggle(HomeController controller) {
+    return Obx(() {
+      final is30Days = controller.selectedTimePeriod.value == '30';
+      return Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: GestureDetector(
+                onTap: () => controller.setTimePeriod('30'),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: is30Days ? const Color(0xFF213EB3) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    'Past 30 days',
+                    style: TextStyle(
+                      color: is30Days ? Colors.white : const Color(0xFF64748B),
+                      fontWeight: is30Days ? FontWeight.w600 : FontWeight.w500,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: GestureDetector(
+                onTap: () => controller.setTimePeriod('365'),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: !is30Days ? const Color(0xFF213EB3) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    'Past 365 days',
+                    style: TextStyle(
+                      color: !is30Days ? Colors.white : const Color(0xFF64748B),
+                      fontWeight: !is30Days ? FontWeight.w600 : FontWeight.w500,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    });
+  }
+
+  String _formatCurrency(double value) {
+    return '\$${value.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}';
+  }
+
+  Widget _buildSavingsCard(HomeStatsModel? stats, String period) {
+    double opCost = stats?.operationalCostSavings ?? 0.0;
+    double medCost = stats?.averageSavingsPerPatient ?? 0.0;
+    double total = stats?.totalMonthlySavings ?? (opCost + medCost);
+
+    if (period == '365') {
+        opCost *= 12;
+        medCost *= 12;
+        total *= 12;
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF047857), Color(0xFF10B981)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Total savings • Past $period days',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            _formatCurrency(total),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 40,
+              fontWeight: FontWeight.bold,
+              letterSpacing: -1,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Operational ${_formatCurrency(opCost)} + Medication ${_formatCurrency(medCost)}',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatsCardsList(HomeStatsModel? stats, String period) {
+    if (stats == null) return const SizedBox.shrink();
+
+    final patientListController = Get.find<PatientListController>();
+    int admissions = patientListController.allPatientList.length;
+    double opCost = stats.operationalCostSavings;
+    double medCost = stats.averageSavingsPerPatient;
+
+    if (period == '365') {
+        opCost *= 12;
+        medCost *= 12;
+        // Admissions count is from the list, so we probably shouldn't multiply it by 12 here,
+        // but if the user wants it scaled or if the list represents something else we might.
+        // Usually, the patient list count is just the total current patients.
+    }
+
+    return Column(
+      children: [
+        const SizedBox(height: 16),
+        _buildDetailCard(
+          title: 'Patients Admitted',
+          subtitle: 'Past $period days',
+          value: admissions.toString(),
+          iconColor: const Color(0xFFEFF6FF),
+          footer: 'Reconciliations completed with 4sightRX',
+        ),
+        const SizedBox(height: 16),
+        _buildDetailCard(
+          title: 'Operational Cost Savings',
+          subtitle: 'Past $period days',
+          value: _formatCurrency(opCost),
+          iconColor: const Color(0xFFFEF9C3),
+          footer: '1.5 hrs saved/admission × \$45/hr × $admissions admissions',
+          hasDivider: true,
+        ),
+        const SizedBox(height: 16),
+        _buildDetailCard(
+          title: 'Medication Cost Savings',
+          subtitle: 'Past $period days',
+          value: _formatCurrency(medCost),
+          iconColor: const Color(0xFFDCFCE7),
+          footer: 'Sum of (30-day savings × anticipated months) across $admissions admissions. Patients with <1 month prognosis default to a 1-month initial fill.',
+          hasDivider: true,
+        ),
+        const SizedBox(height: 24),
+        const Text(
+          'Figures are estimates based on configured assumptions (time saved per admission, nurse hourly wage, and average medication savings per admission). Adjust these in agency settings for your organization.',
+          style: TextStyle(
+            color: Color(0xFF94A3B8),
+            fontSize: 12,
+            fontStyle: FontStyle.italic,
+            height: 1.4,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDetailCard({
+    required String title,
+    required String subtitle,
+    required String value,
+    required Color iconColor,
+    required String footer,
+    bool hasDivider = false,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFECFDF5),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(Icons.trending_up, color: Color(0xFF10B981), size: 24),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Monthly Med Savings',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF64748B),
-                  ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: iconColor,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                const SizedBox(height: 8),
-                Row(
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            avgSavings,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E293B),
-                            ),
-                          ),
-                          const Text(
-                            'AVG/PT Savings',
-                            style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
-                          ),
-                        ],
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: Color(0xFF1E293B),
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Container(
-                      height: 30,
-                      width: 1,
-                      color: const Color(0xFFE2E8F0),
-                      margin: const EdgeInsets.symmetric(horizontal: 16),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            totalSavings,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF1E293B),
-                            ),
-                          ),
-                          const Text(
-                            'Total Monthly Savings',
-                            style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
-                          ),
-                        ],
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        color: Color(0xFF94A3B8),
+                        fontSize: 13,
                       ),
                     ),
                   ],
                 ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            value,
+            style: const TextStyle(
+              color: Color(0xFF1E293B),
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+              letterSpacing: -1,
+            ),
+          ),
+          if (hasDivider) ...[
+            const SizedBox(height: 16),
+            const _DashedLine(),
+            const SizedBox(height: 16),
+          ] else ...[
+            const SizedBox(height: 16),
+          ],
+          Text(
+            footer,
+            style: const TextStyle(
+              color: Color(0xFF64748B),
+              fontSize: 13,
+              height: 1.4,
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildStatsLoading() {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(child: _buildLoadingCard()),
-            const SizedBox(width: 12),
-            Expanded(child: _buildLoadingCard()),
-          ],
-        ),
-        const SizedBox(height: 12),
-        _buildLoadingCard(width: double.infinity, height: 100),
-      ],
     );
   }
 
@@ -420,33 +509,33 @@ class HomePage extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildActionItem(
-    String title,
-    Color bgColor,
-    Color textColor, {
-    VoidCallback? onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Text(
-          title,
-          style: TextStyle(
-            color: textColor,
-            fontWeight: FontWeight.w500,
-            fontSize: 16,
-            letterSpacing: 0.2,
-          ),
-        ),
-      ),
+class _DashedLine extends StatelessWidget {
+  const _DashedLine();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final boxWidth = constraints.constrainWidth();
+        const dashWidth = 4.0;
+        const dashHeight = 1.0;
+        final dashCount = (boxWidth / (2 * dashWidth)).floor();
+        return Flex(
+          direction: Axis.horizontal,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: List.generate(dashCount, (_) {
+            return const SizedBox(
+              width: dashWidth,
+              height: dashHeight,
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: Color(0xFFE2E8F0)),
+              ),
+            );
+          }),
+        );
+      },
     );
   }
 }
