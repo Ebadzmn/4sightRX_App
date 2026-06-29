@@ -62,7 +62,9 @@ class HomePage extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        profile?.name.isNotEmpty == true ? profile!.name : 'Sarah',
+                        profile?.name.isNotEmpty == true
+                            ? profile!.name
+                            : 'Sarah',
                         style: const TextStyle(
                           color: Color(0xFF1E293B),
                           fontSize: 24,
@@ -85,6 +87,8 @@ class HomePage extends StatelessWidget {
                 _buildStartNewPatientButton(mainController),
                 const SizedBox(height: 12),
                 _buildReviewPatientsButton(mainController),
+                const SizedBox(height: 12),
+                _buildAdmissionDecisionToolButton(),
                 const SizedBox(height: 32),
                 const Text(
                   'Cost Savings',
@@ -100,12 +104,21 @@ class HomePage extends StatelessWidget {
                 Obx(() {
                   final stats = homeController.homeStats.value;
                   if (homeController.isStatsLoading.value && stats == null) {
-                    return _buildLoadingCard(height: 140, width: double.infinity);
+                    return _buildLoadingCard(
+                      height: 140,
+                      width: double.infinity,
+                    );
                   }
                   return Column(
                     children: [
-                      _buildSavingsCard(stats, homeController.selectedTimePeriod.value),
-                      _buildStatsCardsList(stats, homeController.selectedTimePeriod.value),
+                      _buildSavingsCard(
+                        stats,
+                        homeController.selectedTimePeriod.value,
+                      ),
+                      _buildStatsCardsList(
+                        stats,
+                        homeController.selectedTimePeriod.value,
+                      ),
                     ],
                   );
                 }),
@@ -193,7 +206,11 @@ class HomePage extends StatelessWidget {
                 color: const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.people_outline, color: Color(0xFF2563EB), size: 28),
+              child: const Icon(
+                Icons.people_outline,
+                color: Color(0xFF2563EB),
+                size: 28,
+              ),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -211,6 +228,68 @@ class HomePage extends StatelessWidget {
                   SizedBox(height: 4),
                   Text(
                     'View and continue work on\nexisting patients',
+                    style: TextStyle(
+                      color: Color(0xFF64748B),
+                      fontSize: 13,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: Color(0xFFCBD5E1)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAdmissionDecisionToolButton() {
+    return InkWell(
+      onTap: () {
+        Get.toNamed(AppRoutes.admissionDecisionEntry);
+      },
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.grey.shade300),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Text(
+                '\$',
+                style: TextStyle(
+                  color: Color(0xFF213EB3),
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text(
+                    'Admission Decision Tool',
+                    style: TextStyle(
+                      color: Color(0xFF1E293B),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Estimate admission therapy costs',
                     style: TextStyle(
                       color: Color(0xFF64748B),
                       fontSize: 13,
@@ -245,7 +324,9 @@ class HomePage extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   decoration: BoxDecoration(
-                    color: is30Days ? const Color(0xFF213EB3) : Colors.transparent,
+                    color: is30Days
+                        ? const Color(0xFF213EB3)
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   alignment: Alignment.center,
@@ -266,7 +347,9 @@ class HomePage extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   decoration: BoxDecoration(
-                    color: !is30Days ? const Color(0xFF213EB3) : Colors.transparent,
+                    color: !is30Days
+                        ? const Color(0xFF213EB3)
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   alignment: Alignment.center,
@@ -297,9 +380,9 @@ class HomePage extends StatelessWidget {
     double total = stats?.totalMonthlySavings ?? (opCost + medCost);
 
     if (period == '365') {
-        opCost *= 12;
-        medCost *= 12;
-        total *= 12;
+      opCost *= 12;
+      medCost *= 12;
+      total *= 12;
     }
 
     return Container(
@@ -337,10 +420,7 @@ class HomePage extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'Operational ${_formatCurrency(opCost)} + Medication ${_formatCurrency(medCost)}',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-            ),
+            style: const TextStyle(color: Colors.white, fontSize: 13),
           ),
         ],
       ),
@@ -356,11 +436,11 @@ class HomePage extends StatelessWidget {
     double medCost = stats.averageSavingsPerPatient;
 
     if (period == '365') {
-        opCost *= 12;
-        medCost *= 12;
-        // Admissions count is from the list, so we probably shouldn't multiply it by 12 here,
-        // but if the user wants it scaled or if the list represents something else we might.
-        // Usually, the patient list count is just the total current patients.
+      opCost *= 12;
+      medCost *= 12;
+      // Admissions count is from the list, so we probably shouldn't multiply it by 12 here,
+      // but if the user wants it scaled or if the list represents something else we might.
+      // Usually, the patient list count is just the total current patients.
     }
 
     return Column(
@@ -374,23 +454,9 @@ class HomePage extends StatelessWidget {
           footer: 'Reconciliations completed with 4sightRX',
         ),
         const SizedBox(height: 16),
-        _buildDetailCard(
-          title: 'Operational Cost Savings',
-          subtitle: 'Past $period days',
-          value: _formatCurrency(opCost),
-          iconColor: const Color(0xFFFEF9C3),
-          footer: '1.5 hrs saved/admission × \$45/hr × $admissions admissions',
-          hasDivider: true,
-        ),
+
         const SizedBox(height: 16),
-        _buildDetailCard(
-          title: 'Medication Cost Savings',
-          subtitle: 'Past $period days',
-          value: _formatCurrency(medCost),
-          iconColor: const Color(0xFFDCFCE7),
-          footer: 'Sum of (30-day savings × anticipated months) across $admissions admissions. Patients with <1 month prognosis default to a 1-month initial fill.',
-          hasDivider: true,
-        ),
+
         const SizedBox(height: 24),
         const Text(
           'Figures are estimates based on configured assumptions (time saved per admission, nurse hourly wage, and average medication savings per admission). Adjust these in agency settings for your organization.',

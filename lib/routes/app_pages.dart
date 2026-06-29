@@ -7,6 +7,9 @@ import '../features/auth/forgot_password/forgot_password_page.dart';
 import '../features/home/home_binding.dart';
 import '../features/main/main_page.dart';
 import '../features/splash/splash_page.dart';
+import '../features/admission_decision/pages/admission_decision_entry_page.dart';
+import '../features/admission_decision/pages/admission_decision_results_page.dart';
+import '../features/admission_decision/bindings/admission_decision_binding.dart';
 import 'app_routes.dart';
 
 class AppPages {
@@ -24,6 +27,15 @@ class AppPages {
       name: AppRoutes.home,
       page: () => const MainPage(),
       binding: HomeBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.admissionDecisionEntry,
+      page: () => const AdmissionDecisionEntryPage(),
+      binding: AdmissionDecisionBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.admissionDecisionResults,
+      page: () => const AdmissionDecisionResultsPage(),
     ),
   ];
 }

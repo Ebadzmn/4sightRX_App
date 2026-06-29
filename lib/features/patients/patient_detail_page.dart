@@ -17,7 +17,11 @@ class PatientDetailPage extends StatelessWidget {
       backgroundColor: const Color(0xFFF8F9FB),
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Color(0xFF1E293B), size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: Color(0xFF1E293B),
+            size: 20,
+          ),
           onPressed: () => Get.back(),
         ),
         title: const Text(
@@ -108,7 +112,12 @@ class PatientDetailPage extends StatelessWidget {
                       radius: 36,
                       backgroundColor: const Color(0xFFEBF4FA), // light blue
                       child: Text(
-                        controller.patientName.split(' ').map((e) => e.isNotEmpty ? e[0] : '').take(2).join().toUpperCase(),
+                        controller.patientName
+                            .split(' ')
+                            .map((e) => e.isNotEmpty ? e[0] : '')
+                            .take(2)
+                            .join()
+                            .toUpperCase(),
                         style: const TextStyle(
                           color: Color(0xFF2563EB), // blue
                           fontSize: 24,
@@ -136,7 +145,7 @@ class PatientDetailPage extends StatelessWidget {
                   ],
                 ),
               ),
-              
+
               // Dates and Meds Row
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -208,7 +217,7 @@ class PatientDetailPage extends StatelessWidget {
                   ],
                 ),
               ),
-              
+
               // Hospice Diagnosis
               const SizedBox(height: 12),
               Padding(
@@ -271,14 +280,22 @@ class PatientDetailPage extends StatelessWidget {
                       controller.primarySymptoms.isEmpty
                           ? const Text(
                               'No active symptoms reported',
-                              style: TextStyle(color: Color(0xFF64748B), fontSize: 14),
+                              style: TextStyle(
+                                color: Color(0xFF64748B),
+                                fontSize: 14,
+                              ),
                             )
                           : Wrap(
                               spacing: 8,
                               runSpacing: 8,
-                              children: controller.primarySymptoms.map((symptom) {
+                              children: controller.primarySymptoms.map((
+                                symptom,
+                              ) {
                                 return Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 8,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFFEBF4FA),
                                     borderRadius: BorderRadius.circular(20),
@@ -298,6 +315,39 @@ class PatientDetailPage extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
+
+              // AI Recommendations Toggle
+              // Padding(
+              //   padding: const EdgeInsets.symmetric(horizontal: 24),
+              //   child: Container(
+              //     width: double.infinity,
+              //     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              //     decoration: BoxDecoration(
+              //       color: Colors.white,
+              //       borderRadius: BorderRadius.circular(12),
+              //       border: Border.all(color: const Color(0xFFE2E8F0)),
+              //     ),
+              //     child: Row(
+              //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //       children: [
+              //         const Text(
+              //           'AI Recommendations',
+              //           style: TextStyle(
+              //             fontSize: 15,
+              //             fontWeight: FontWeight.bold,
+              //             color: Color(0xFF1E293B),
+              //           ),
+              //         ),
+              //         Obx(() => Switch(
+              //           value: controller.aiRecommendationsEnabled.value,
+              //           onChanged: controller.toggleAiRecommendations,
+              //           activeColor: const Color(0xFF2563EB),
+              //         )),
+              //       ],
+              //     ),
+              //   ),
+              // ),
               const SizedBox(height: 24),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),

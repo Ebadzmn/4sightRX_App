@@ -4,6 +4,8 @@ import '../pages/take_photo_page.dart';
 import '../../../data/repositories/patient_repository.dart';
 import '../../../data/repositories/medication_repository.dart';
 import '../../../data/models/patient_model.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/api_endpoints.dart';
 
 class PatientProfileController extends GetxController {
   final PatientRepository _patientRepository = PatientRepository();
@@ -23,6 +25,8 @@ class PatientProfileController extends GetxController {
   final RxString sex = ''.obs;
   final RxString hospiceDiagnosis = ''.obs;
   final RxList<String> primarySymptoms = <String>[].obs;
+
+  final RxBool aiRecommendationsEnabled = true.obs;
 
   final RxList<Map<String, dynamic>> recentReconciliations = <Map<String, dynamic>>[].obs;
 
@@ -117,5 +121,20 @@ class PatientProfileController extends GetxController {
 
   void takePhoto() {
     Get.to(() => const TakePhotoPage(), arguments: {'patientId': patient.value?.id});
+  }
+
+  Future<void> toggleAiRecommendations(bool value) async {
+    final previousValue = aiRecommendationsEnabled.value;
+    aiRecommendationsEnabled.value = value;
+    
+    try {
+      await ApiClient.instance.patch(
+        ApiEndpoints.userPreferences,
+        body: {"aiRecommendationsEnabled": value},
+      );
+    } catch (e) {
+      aiRecommendationsEnabled.value = previousValue;
+      Get.snackbar('Error', 'Failed to update AI recommendation preference');
+    }
   }
 }

@@ -147,22 +147,26 @@ class ApiClient {
         for (final entry in files.entries) {
           final value = entry.value;
           if (value is File) {
-            formData.files.add(MapEntry(
-              entry.key,
-              await MultipartFile.fromFile(
-                value.path,
-                filename: value.uri.pathSegments.last,
-              ),
-            ));
-          } else if (value is List<File>) {
-            for (final f in value) {
-              formData.files.add(MapEntry(
+            formData.files.add(
+              MapEntry(
                 entry.key,
                 await MultipartFile.fromFile(
-                  f.path,
-                  filename: f.uri.pathSegments.last,
+                  value.path,
+                  filename: value.uri.pathSegments.last,
                 ),
-              ));
+              ),
+            );
+          } else if (value is List<File>) {
+            for (final f in value) {
+              formData.files.add(
+                MapEntry(
+                  entry.key,
+                  await MultipartFile.fromFile(
+                    f.path,
+                    filename: f.uri.pathSegments.last,
+                  ),
+                ),
+              );
             }
           }
         }
@@ -240,8 +244,8 @@ Dio buildDio() {
   final dio = Dio(
     BaseOptions(
       baseUrl: ApiEndpoints.baseUrl,
-      connectTimeout: const Duration(seconds: 60),
-      receiveTimeout: const Duration(seconds: 60),
+      connectTimeout: const Duration(seconds: 120),
+      receiveTimeout: const Duration(seconds: 120),
       headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',

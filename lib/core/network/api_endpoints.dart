@@ -22,6 +22,11 @@ class ApiEndpoints {
     return '/formulary-comparison/$comparisonId/action';
   }
 
+  static const String userPreferences = '/user/preferences';
+
+  static const String admissionDecisionUpload = '/admission-decision/upload-and-analyze';
+  static const String admissionDecisionAnalyze = '/admission-decision/analyze';
+
   static String patientDetail(String patientId) {
     return '$patients/${Uri.encodeComponent(patientId)}';
   }
