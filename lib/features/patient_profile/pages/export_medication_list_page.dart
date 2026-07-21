@@ -109,21 +109,7 @@ class ExportMedicationListPage extends StatelessWidget {
         border: Border.all(color: const Color(0xFF86EFAC).withValues(alpha: 0.5)),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
-          Icon(Icons.wifi, color: Color(0xFF10B981), size: 20),
-          SizedBox(width: 8),
-          Text(
-            'Connected to EMR system',
-            style: TextStyle(
-              color: Color(0xFF10B981),
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
+      
     );
   }
 
@@ -254,7 +240,7 @@ class ExportMedicationListPage extends StatelessWidget {
           Icon(Icons.check_circle_outline, color: Color(0xFF10B981), size: 48),
           SizedBox(height: 16),
           Text(
-            'Successfully exported to EMR',
+            'Successfully exported PDF',
             style: TextStyle(
               color: Color(0xFF10B981),
               fontSize: 16,

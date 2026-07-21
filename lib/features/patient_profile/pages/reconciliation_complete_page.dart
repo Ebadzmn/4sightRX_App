@@ -771,7 +771,7 @@ class ReconciliationCompletePage extends StatelessWidget {
                   icon: Icons.file_download_outlined,
                   label: controller.isDownloading.value
                       ? 'Downloading...'
-                      : 'Export EMR',
+                      : 'Export',
                   isPrimary: true,
                   isLoading: controller.isDownloading.value,
                   onTap: controller.isDownloading.value
